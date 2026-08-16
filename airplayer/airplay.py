@@ -19,7 +19,7 @@ BITS = 16
 # AirPlay 2 receivers accept down to 11025 frames (0.25 s). Lower = snappier,
 # higher = more resilient to Wi-Fi hiccups. Override with AIRPLAYER_LATENCY_MS.
 _MIN_LATENCY_FRAMES = 11025
-DEFAULT_LATENCY_MS = 800
+DEFAULT_LATENCY_MS = 400
 
 # Live audio fed faster than the receiver consumes it (connection setup time,
 # clock drift) would otherwise pile up as permanent extra delay - pyatv sends

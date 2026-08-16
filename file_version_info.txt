@@ -1,8 +1,8 @@
 # PyInstaller version resource for AirPlayer.exe
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(0, 1, 0, 0),
-    prodvers=(0, 1, 0, 0),
+    filevers=(0, 1, 1, 0),
+    prodvers=(0, 1, 1, 0),
     mask=0x3F,
     flags=0x0,
     OS=0x40004,
@@ -15,12 +15,12 @@ VSVersionInfo(
       StringTable('040904B0', [
         StringStruct('CompanyName', 'SabiQG'),
         StringStruct('FileDescription', 'AirPlayer - Stream Windows audio to AirPlay speakers'),
-        StringStruct('FileVersion', '0.1.0.0'),
+        StringStruct('FileVersion', '0.1.1.0'),
         StringStruct('InternalName', 'AirPlayer'),
         StringStruct('LegalCopyright', '(c) AirPlayer contributors. MIT License.'),
         StringStruct('OriginalFilename', 'AirPlayer.exe'),
         StringStruct('ProductName', 'AirPlayer'),
-        StringStruct('ProductVersion', '0.1.0.0')
+        StringStruct('ProductVersion', '0.1.1.0')
       ])
     ]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])

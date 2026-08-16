@@ -51,13 +51,9 @@ Windows only exposes audio devices that have a signed kernel driver — that's w
 
 ## Getting started
 
-**Recommended — installer:**
-
 1. Download **`AirPlayer-Setup.exe`** from [Releases](../../releases) and run it. Windows SmartScreen may warn about an unsigned installer: *More info → Run anyway*.
 2. The setup wizard installs AirPlayer, offers autostart with Windows, and — if not already present — **downloads and installs the VB-Cable virtual audio driver** for you (from the official VB-Audio site). One elevation prompt, zero manual steps. Reboot when asked.
 3. **Stream** — right-click the tray icon and pick your speaker. The icon turns green while streaming.
-
-**Portable:** grab `AirPlayer.exe` instead — no installation, same features. If the driver is missing, the tray menu offers *Install VB-Cable driver*.
 
 > [!TIP]
 > Rename the virtual device to your speaker's name (Settings → System → Sound → *CABLE Input* → Rename) and the Windows output picker will show *"Living Room"* instead of *"CABLE Input"*. AirPlayer detects the device by driver, so any name works.
@@ -67,14 +63,13 @@ Windows only exposes audio devices that have a signed kernel driver — that's w
 
 ## Latency
 
-AirPlay is a buffered protocol; AirPlayer defaults to a total delay of roughly 1.5 s — great for music, not for videos or games. To trade stability for snappiness, set the `AIRPLAYER_LATENCY_MS` environment variable (floor is 250):
+AirPlay is a buffered protocol; AirPlayer defaults to a total delay of roughly one second — great for music, not for videos or games. If your Wi-Fi is flaky and the speaker drops out or goes silent, give the stream a bigger cushion via the `AIRPLAYER_LATENCY_MS` environment variable (default 400, floor 250):
 
 ```bat
-set AIRPLAYER_LATENCY_MS=500
-AirPlayer.exe
+setx AIRPLAYER_LATENCY_MS 800
 ```
 
-Values below ~600 ms can cause the speaker to go silent on Wi-Fi hiccups — if that happens, raise the value.
+(then restart AirPlayer). Higher = more resilient, lower = snappier.
 
 ## Building from source
 
@@ -84,7 +79,7 @@ python -m venv .venv
 .venv\Scripts\python -m airplayer
 ```
 
-To produce a standalone `dist\AirPlayer.exe`:
+To produce the app executable (`dist\AirPlayer.exe`, what the installer bundles):
 
 ```bash
 .venv\Scripts\pip install pyinstaller
@@ -97,14 +92,14 @@ To build the installer (`dist\AirPlayer-Setup.exe`) with [Inno Setup 6](https://
 iscc installer.iss
 ```
 
-Tagged pushes (`v*`) are built by GitHub Actions and both the installer and the portable exe are attached to the GitHub Release automatically.
+Tagged pushes (`v*`) are built by GitHub Actions and the installer is attached to the GitHub Release automatically.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---------|-----|
 | Speaker not found | Same network? Allow Python/AirPlayer through the firewall (private networks). Try *Refresh devices*. |
-| Audio cuts out after seconds | Raise `AIRPLAYER_LATENCY_MS` (600–1000). |
+| Audio cuts out after seconds | Raise `AIRPLAYER_LATENCY_MS` (600–1000), see [Latency](#latency). |
 | No sound anywhere after a crash | Relaunch AirPlayer — it restores your default device automatically. |
 | Driver installed but not detected | Reboot Windows once. |
 | Everything else | Check the log: `%LOCALAPPDATA%\AirPlayer\airplayer.log` (includes stream-health telemetry every 15 s). |

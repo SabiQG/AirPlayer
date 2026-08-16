@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "airplayer"
-version = "0.1.0"
+version = "0.1.1"
 description = "Stream Windows system audio to HomePod and other AirPlay speakers from the system tray"
 readme = "README.md"
 requires-python = ">=3.10"
