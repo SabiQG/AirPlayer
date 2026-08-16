@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airplayer"
+version = "0.1.0"
+description = "Stream Windows system audio to HomePod and other AirPlay speakers from the system tray"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["airplay", "homepod", "raop", "audio", "streaming", "windows"]
+classifiers = [
+    "Environment :: Win32 (MS Windows)",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+dependencies = [
+    "pyatv>=0.16.0",
+    "pystray>=0.19.5",
+    "Pillow>=10.0.0",
+    "pycaw>=20240210",
+    "comtypes>=1.4.0",
+    "numpy>=1.26.0",
+    "PyAudioWPatch>=0.2.12.7",
+]
+
+[project.scripts]
+airplayer = "airplayer.__main__:main"
+
+[tool.setuptools]
+packages = ["airplayer"]

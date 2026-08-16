@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Build output
+build/
+dist/
+*.spec
+
+# Logs / local state
+*.log
