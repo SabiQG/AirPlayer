@@ -50,10 +50,13 @@ Windows only exposes audio devices that have a signed kernel driver — that's w
 
 ## Getting started
 
-1. **Download** the latest `AirPlayer.exe` from [Releases](../../releases) *(or build from source, below)*.
-2. **Run it** — an AirPlay icon appears in the system tray. Windows SmartScreen may warn about an unsigned exe: *More info → Run anyway*.
-3. **Install the driver** *(first time only)* — right-click the tray icon → **Install VB-Cable driver**. Accept the UAC prompt; reboot if asked.
-4. **Stream** — right-click the tray icon and pick your speaker. The icon turns green while streaming.
+**Recommended — installer:**
+
+1. Download **`AirPlayer-Setup.exe`** from [Releases](../../releases) and run it. Windows SmartScreen may warn about an unsigned installer: *More info → Run anyway*.
+2. The setup wizard installs AirPlayer, offers autostart with Windows, and — if not already present — **downloads and installs the VB-Cable virtual audio driver** for you (from the official VB-Audio site). One elevation prompt, zero manual steps. Reboot when asked.
+3. **Stream** — right-click the tray icon and pick your speaker. The icon turns green while streaming.
+
+**Portable:** grab `AirPlayer.exe` instead — no installation, same features. If the driver is missing, the tray menu offers *Install VB-Cable driver*.
 
 > [!TIP]
 > Rename the virtual device to your speaker's name (Settings → System → Sound → *CABLE Input* → Rename) and the Windows output picker will show *"Living Room"* instead of *"CABLE Input"*. AirPlayer detects the device by driver, so any name works.
@@ -84,10 +87,16 @@ To produce a standalone `dist\AirPlayer.exe`:
 
 ```bash
 .venv\Scripts\pip install pyinstaller
-.venv\Scripts\pyinstaller --noconfirm --onefile --noconsole --name AirPlayer --icon airplayer.ico --hidden-import pystray._win32 run_airplayer.py
+.venv\Scripts\pyinstaller --noconfirm --onefile --noconsole --name AirPlayer --icon airplayer.ico --version-file file_version_info.txt --hidden-import pystray._win32 run_airplayer.py
 ```
 
-Tagged pushes (`v*`) are built by GitHub Actions and the exe is attached to the GitHub Release automatically.
+To build the installer (`dist\AirPlayer-Setup.exe`) with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```bash
+iscc installer.iss
+```
+
+Tagged pushes (`v*`) are built by GitHub Actions and both the installer and the portable exe are attached to the GitHub Release automatically.
 
 ## Troubleshooting
 

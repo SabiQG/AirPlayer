@@ -26,17 +26,24 @@ jobs:
         run: python -m compileall airplayer run_airplayer.py
 
       - name: Build AirPlayer.exe
-        run: pyinstaller --noconfirm --onefile --noconsole --name AirPlayer --icon airplayer.ico --hidden-import pystray._win32 run_airplayer.py
+        run: pyinstaller --noconfirm --onefile --noconsole --name AirPlayer --icon airplayer.ico --version-file file_version_info.txt --hidden-import pystray._win32 run_airplayer.py
 
-      - name: Upload artifact
+      - name: Build installer (Inno Setup)
+        run: iscc /Q installer.iss
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: AirPlayer
-          path: dist/AirPlayer.exe
+          path: |
+            dist/AirPlayer.exe
+            dist/AirPlayer-Setup.exe
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/AirPlayer.exe
+          files: |
+            dist/AirPlayer-Setup.exe
+            dist/AirPlayer.exe
           generate_release_notes: true
