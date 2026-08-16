@@ -4,7 +4,7 @@
 
 **Stream your Windows audio to a HomePod — or any AirPlay speaker — with true native Windows integration.**
 
-[![Build](https://github.com/YOUR_USERNAME/air_player/actions/workflows/build.yml/badge.svg)](https://github.com/YOUR_USERNAME/air_player/actions/workflows/build.yml)
+[![Build](https://github.com/SabiQG/AirPlayer/actions/workflows/build.yml/badge.svg)](https://github.com/SabiQG/AirPlayer/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4.svg)](#)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#)
