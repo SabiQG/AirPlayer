@@ -9,7 +9,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4.svg)](#)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#)
 
-*A reliable, lightweight alternative to AirParrot — free and open source.*
+*A reliable, lightweight alternative to AirParrot — and **completely free**.*
 
 </div>
 
@@ -19,6 +19,7 @@
 
 Apps like AirParrot bolt a custom UI on top of your audio. AirPlayer does the opposite: it makes your AirPlay speaker feel like a **native Windows audio device**, so you keep using the tools Windows already gives you:
 
+- 💸 **Completely free** — AirParrot is paid software (per-machine license, trial with limitations). AirPlayer costs nothing, forever: no license key, no trial, no account, no watermarks. Open source under MIT.
 - 🎚️ **Native volume** — your keyboard volume keys and the Windows volume slider control the HomePod's *actual* device volume. Mute works too.
 - 🔈 **Native device picker** — the speaker shows up in the standard Windows output selector, under its own name (e.g. *"Sala de estar"*).
 - 🪟 **Zero-window UI** — a single tray icon. Click, pick your speaker, done. No floating windows, no accounts, no nags.
