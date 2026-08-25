@@ -8,7 +8,13 @@ import asyncio
 import json
 import logging
 import os
+import tkinter as tk
 from pathlib import Path
+from tkinter import simpledialog
+
+import pyatv
+from pyatv.const import Protocol
+from pyatv.storage.file_storage import FileStorage
 
 from . import airplay, capture, devices, driver, volume
 
@@ -17,6 +23,9 @@ _LOGGER = logging.getLogger(__name__)
 # Remembers which device was default before we switched to the cable, so a
 # crash/kill mid-stream can be repaired on the next launch.
 _STATE_FILE = Path(os.environ.get("LOCALAPPDATA", ".")) / "AirPlayer" / "switch_state.json"
+
+# pyatv stores AirPlay pairing credentials here.
+_PAIRING_FILE = Path(os.environ.get("LOCALAPPDATA", ".")) / "AirPlayer" / "pyatv.conf"
 
 
 def _save_switch_state(saved_default: str) -> None:
@@ -37,6 +46,10 @@ def _clear_switch_state() -> None:
 class Controller:
     def __init__(self, loop: asyncio.AbstractEventLoop):
         self.loop = loop
+
+        # pyatv persistent storage for AirPlay/HAP pairing credentials.
+        self.storage = FileStorage(str(_PAIRING_FILE), loop)
+
         self.devices = []          # scan results (pyatv confs)
         self.active = None         # conf currently streaming to
         self.status = "Starting…"
@@ -65,6 +78,64 @@ class Controller:
         if self.icon is not None:
             try:
                 self.icon.notify(message, "AirPlayer")
+            except Exception:  # noqa: BLE001
+                pass
+
+    # ---------- AirPlay pairing ----------
+
+    @staticmethod
+    def _ask_for_pin(device_name: str) -> str | None:
+        """Display a Windows dialog asking for the AirPlay PIN."""
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+
+        try:
+            return simpledialog.askstring(
+                "AirPlay Pairing",
+                f"Enter the AirPlay code shown on {device_name}:",
+                parent=root,
+            )
+        finally:
+            root.destroy()
+
+    async def _pair_device(self, conf) -> None:
+        """Pair an AirPlay device using the PIN shown on the receiver."""
+        await self.storage.load()
+
+        pairing = await pyatv.pair(
+            conf,
+            Protocol.AirPlay,
+            self.loop,
+            storage=self.storage,
+        )
+
+        try:
+            await pairing.begin()
+
+            self.status = f"Enter the AirPlay PIN shown on {conf.name}"
+            self.refresh_ui()
+            self.notify(f"Enter the AirPlay code shown on {conf.name}")
+
+            pin = await self.loop.run_in_executor(
+                None,
+                self._ask_for_pin,
+                conf.name,
+            )
+
+            if not pin:
+                raise RuntimeError("AirPlay pairing cancelled")
+
+            pairing.pin(pin)
+            await pairing.finish()
+            await self.storage.save()
+
+            _LOGGER.info("AirPlay pairing successful for %s", conf.name)
+            self.notify(f"Successfully paired with {conf.name}")
+
+        finally:
+            try:
+                pairing.close()
             except Exception:  # noqa: BLE001
                 pass
 
@@ -148,7 +219,26 @@ class Controller:
 
         streamer = airplay.Streamer(self.loop)
         try:
-            await streamer.connect(conf)
+
+            await self.storage.load()
+
+            # pyatv stores the AirPlay/HAP pairing credentials under the AirPlay
+            # service, but RAOP streaming retrieves credentials from the RAOP service.
+            # Copy the stored AirPlay credentials to RAOP in memory so RAOP uses
+            # HAP Pair-Verify instead of attempting transient pairing.
+            settings = await self.storage.get_settings(conf)
+            airplay_credentials = settings.protocols.airplay.credentials
+
+            if airplay_credentials:
+                for service in conf.services:
+                    if service.protocol == Protocol.RAOP:
+                        service.credentials = airplay_credentials
+                        _LOGGER.info(
+                            "Applied stored AirPlay credentials to RAOP service"
+                        )
+                        break
+
+            await streamer.connect(conf, storage=self.storage)
 
             cable_id = devices.find_cable_render_device_id()
             use_cable = cable_id is not None and capture.has_cable_capture()
