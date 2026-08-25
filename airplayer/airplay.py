@@ -8,6 +8,7 @@ import struct
 import pyatv
 from pyatv.const import Protocol
 from pyatv.protocols.raop.protocols import StreamContext
+from pyatv.storage.file_storage import FileStorage
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -108,8 +109,18 @@ class Streamer:
         self._fed_bytes = 0
         self._telemetry_task: asyncio.Task | None = None
 
-    async def connect(self, conf):
-        self.atv = await pyatv.connect(conf, self.loop)
+    async def connect(self, conf, storage=None):
+        if storage is None:
+            storage = FileStorage(
+                os.path.join(os.path.expanduser("~"), ".pyatv.conf"),
+                self.loop,
+            )
+
+        self.atv = await pyatv.connect(
+            conf,
+            self.loop,
+            storage=storage,
+        )
         self.reader = asyncio.StreamReader(limit=2 ** 26)
         self.reader.feed_data(wav_header())
 
